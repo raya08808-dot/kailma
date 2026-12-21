@@ -4,17 +4,29 @@ import SwiftData
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query private var children: [Child]
+    @State private var showWelcome = true
 
     var body: some View {
-        Group {
-            if children.isEmpty {
-                OnboardingView(context: context)
-            } else {
-                MainTabView(context: context)
+        ZStack {
+            Group {
+                if children.isEmpty {
+                    OnboardingView(context: context)
+                } else {
+                    MainTabView(context: context)
+                }
+            }
+            if showWelcome {
+                WelcomeView()
+                    .transition(.opacity)
+                    .zIndex(1)
             }
         }
         .background(Theme.background.ignoresSafeArea())
         .tint(Theme.mint)
+        .task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.easeOut(duration: 0.4)) { showWelcome = false }
+        }
     }
 }
 

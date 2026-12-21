@@ -18,16 +18,33 @@ enum PhraseLibrary {
     ]
     private static let hint = "لو ما رد، جربي وقت ثاني بنشاط ثاني ولا تضغطي عليه"
 
-    static let all: [Phrase] = [
-        Phrase(id: "meal-1", routine: .meal, text: "ماء… تبي ماء؟", steps: steps, hint: hint),
-        Phrase(id: "meal-2", routine: .meal, text: "خبز… تبي خبز؟", steps: steps, hint: hint),
-        Phrase(id: "meal-3", routine: .meal, text: "كمان؟ تبي كمان؟", steps: steps, hint: hint),
-        Phrase(id: "bath-1", routine: .bath, text: "ماء… ماء دافي", steps: steps, hint: hint),
-        Phrase(id: "bath-2", routine: .bath, text: "رغوة… رغوة كثيرة", steps: steps, hint: hint),
-        Phrase(id: "play-1", routine: .play, text: "كرة… ارمي الكرة", steps: steps, hint: hint),
-        Phrase(id: "play-2", routine: .play, text: "فوق… تحت", steps: steps, hint: hint),
-        Phrase(id: "sleep-1", routine: .sleep, text: "نوم… تصبح على خير", steps: steps, hint: hint),
-    ]
+    private static func make(_ routine: RoutineKind, _ prefix: String, _ texts: [String]) -> [Phrase] {
+        texts.enumerated().map { i, t in
+            Phrase(id: "\(prefix)-\(i + 1)", routine: routine, text: t, steps: steps, hint: hint)
+        }
+    }
+
+    static let all: [Phrase] =
+        make(.meal, "meal", [
+            "ماء… تبي ماء؟", "خبز… تبي خبز؟", "كمان؟ تبي كمان؟", "حليب… حليب بارد",
+            "تمر… ياااي تمر", "موز… تبي موز؟", "بيض… بيض يمّي", "لقمة… افتح فمك",
+            "مرة ثانية… تبي زيادة؟", "خلاص… خلصنا", "كوب… كوب ماء", "يلا… يلا ناكل"
+        ]) +
+        make(.bath, "bath", [
+            "ماء… ماء دافي", "رغوة… رغوة كثيرة", "بطة… وين البطة؟", "صابون… صابون ريحته حلوة",
+            "غسّل… غسّل يدك", "فوق… صب الماء فوق", "بارد… لا بارد", "راس… اغسل راسك",
+            "فقاعة… فقاعة طارت", "ناشف… نشّف يدك", "خلاص… خلص الحمام", "يلا… يلا نتحمم"
+        ]) +
+        make(.play, "play", [
+            "كرة… ارمي الكرة", "فوق… تحت", "سيارة… سيارة تمشي", "وقف… يلا وقف",
+            "بيت… نبني بيت", "دب… جا الدب", "صفّق… صفّق معي", "وين؟… وين الكرة؟",
+            "لعبة… أبي لعبة", "ارفع… ارفع يدك", "كمان… ارمي كمان", "طاح… طاح الدب"
+        ]) +
+        make(.sleep, "sleep", [
+            "نوم… تصبح على خير", "ليل… جا الليل", "نوم… الدب ينام", "سرير… يلا السرير",
+            "ضو… طفّي الضو", "قمر… شوف القمر", "بطانية… غطّي الدب", "كتاب… نقرأ كتاب",
+            "باي… باي باي", "بوسة… بوسة حلوة", "هس… هس، نوم", "تعال… تعال ننام"
+        ])
 
     static func phrases(for routine: RoutineKind) -> [Phrase] {
         let list = all.filter { $0.routine == routine }

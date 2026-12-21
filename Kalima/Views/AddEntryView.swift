@@ -38,6 +38,7 @@ struct AddEntryView: View {
             .background(Theme.background)
             .navigationTitle(vm.kind == .word ? "كلمة جديدة" : "إشارة جديدة")
             .navigationBarTitleDisplayMode(.inline)
+            .presentationBackground(Theme.background)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { dismiss() } }
             }
@@ -78,4 +79,17 @@ struct AddEntryView: View {
                 .padding().card()
         }
     }
+}
+
+#Preview {
+    let container = try! ModelContainer(
+        for: Child.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+
+    AddEntryView(
+        context: container.mainContext,
+        child: nil,
+        onSaved: { _ in }
+    )
 }

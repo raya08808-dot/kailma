@@ -6,6 +6,7 @@ import SwiftData
 @Model
 final class Child {
     var name: String = ""
+    var motherName: String = ""
     var birthDate: Date = Date()
     var createdAt: Date = Date()
 
@@ -15,8 +16,9 @@ final class Child {
     @Relationship(deleteRule: .cascade, inverse: \DayCompletion.child)
     var completions: [DayCompletion]? = []
 
-    init(name: String, birthDate: Date) {
+    init(name: String, birthDate: Date, motherName: String = "") {
         self.name = name
+        self.motherName = motherName
         self.birthDate = birthDate
     }
 

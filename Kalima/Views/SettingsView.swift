@@ -25,6 +25,7 @@ struct SettingsView: View {
             .background(Theme.background)
             .navigationTitle("الإعدادات")
             .navigationBarTitleDisplayMode(.inline)
+            .presentationBackground(Theme.background)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } }
             }
@@ -66,3 +67,4 @@ private struct RoutineRow: View {
         .onChange(of: setting.reminderMinute) { _, _ in Task { await onChange() } }
     }
 }
+

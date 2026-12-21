@@ -30,7 +30,9 @@ struct TodayView: View {
                 SettingsView(context: context)
             }
             .fullScreenCover(isPresented: $vm.showCelebration) {
-                CelebrationView(childName: vm.child?.name ?? "")
+                CelebrationView(childName: vm.child?.name ?? "") {
+                    vm.nextActivity()
+                }
             }
             .onAppear { vm.refresh() }
         }
@@ -96,20 +98,103 @@ struct TodayView: View {
 
 struct CelebrationView: View {
     let childName: String
+    let onAnotherActivity: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var appeared = false
+    @State private var wiggle = false
 
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Text("😄").font(.system(size: 120))
-            Text("أحسنتم! 🎉").font(.largeTitle.bold()).foregroundStyle(Theme.mint)
-            Text("سارة و\(childName) سوّوها اليوم\nكل محاولة تُحسب")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.text2)
-            Spacer()
-            Button("تمام") { dismiss() }.buttonStyle(PrimaryButtonStyle())
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            ConfettiView().ignoresSafeArea().allowsHitTesting(false)
+
+            VStack(spacing: 20) {
+                Spacer()
+                Text("😄")
+                    .font(.system(size: 120))
+                    .scaleEffect(appeared ? 1 : 0.2)
+                    .rotationEffect(.degrees(wiggle ? 8 : -8))
+                    .animation(.spring(response: 0.6, dampingFraction: 0.45), value: appeared)
+                    .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: wiggle)
+                Text("أحسنتم! 🎉")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(Theme.mint)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 20)
+                    .animation(.easeOut(duration: 0.5).delay(0.25), value: appeared)
+                Text("أنتِ و\(childName) سوّيتوها اليوم\nكل محاولة تُحسب")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.text2)
+                    .opacity(appeared ? 1 : 0)
+                    .animation(.easeOut(duration: 0.5).delay(0.45), value: appeared)
+                Spacer()
+
+                Button("تمام") { dismiss() }
+                    .buttonStyle(PrimaryButtonStyle())
+
+                Button {
+                    onAnotherActivity()
+                    dismiss()
+                } label: {
+                    Label("نشاط ثاني", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .foregroundStyle(Theme.mint)
+                        .overlay(Capsule().stroke(Theme.mint, lineWidth: 1.5))
+                }
+            }
+            .padding(24)
         }
-        .padding(24)
-        .background(Theme.background.ignoresSafeArea())
+        .onAppear {
+            appeared = true
+            wiggle = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
     }
 }
+
+/// Falling confetti. Pure SwiftUI, no assets.
+private struct ConfettiView: View {
+    private struct Piece: Identifiable {
+        let id = UUID()
+        let x: CGFloat          // 0...1 across the screen
+        let size: CGFloat
+        let color: Color
+        let delay: Double
+        let duration: Double
+        let spin: Double
+    }
+
+    private let pieces: [Piece] = {
+        let colors: [Color] = [Theme.mint, Theme.coral, Theme.sun, .white.opacity(0.85)]
+        return (0..<36).map { _ in
+            Piece(x: .random(in: 0...1),
+                  size: .random(in: 7...13),
+                  color: colors.randomElement()!,
+                  delay: .random(in: 0...1.8),
+                  duration: .random(in: 2.2...3.8),
+                  spin: .random(in: 180...540))
+        }
+    }()
+
+    @State private var fall = false
+
+    var body: some View {
+        GeometryReader { geo in
+            ForEach(pieces) { p in
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(p.color)
+                    .frame(width: p.size, height: p.size * 1.6)
+                    .rotationEffect(.degrees(fall ? p.spin : 0))
+                    .position(x: p.x * geo.size.width,
+                              y: fall ? geo.size.height + 40 : -40)
+                    .animation(.linear(duration: p.duration).delay(p.delay).repeatForever(autoreverses: false),
+                               value: fall)
+            }
+        }
+        .onAppear { fall = true }
+    }
+}
+
+

@@ -85,10 +85,12 @@ struct JournalView: View {
 
     private var emptyState: some View {
         VStack(spacing: 10) {
-            Text("✨ أول كلمة لغيث بتنكتب هنا").font(.headline)
+            Text("✨ أول كلمة لـ\(vm.child?.name ?? "طفلك") بتنكتب هنا").font(.headline)
             Text("لو قال أو أشار لشي جديد، اضغطي زر +")
                 .font(.footnote).foregroundStyle(Theme.text2)
         }
         .frame(maxWidth: .infinity).padding(.top, 60)
     }
 }
+
+
