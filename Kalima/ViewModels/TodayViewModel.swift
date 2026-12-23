@@ -9,7 +9,7 @@ final class TodayViewModel {
 
     private(set) var child: Child?
     private(set) var routine: RoutineKind = .meal
-    private(set) var card: RoutineCard = PhraseLibrary.cards[0]
+    private(set) var card: RoutineCard = PhraseLibrary.cards[0].adapted(to: .word)
     private(set) var isDoneToday = false
     var showCelebration = false
     /// How many extra activities the mother asked for today ("نشاط ثاني").
@@ -31,7 +31,7 @@ final class TodayViewModel {
         let enabled = enabledRoutines()
         let day = (calendar.ordinality(of: .day, in: .era, for: now) ?? 0) + extraActivities
         routine = enabled[day % enabled.count]
-        card = PhraseLibrary.card(for: routine)
+        card = PhraseLibrary.card(for: routine, level: child?.level ?? .word)
         if extraActivities == 0 { isDoneToday = completion(on: now) != nil }
     }
 

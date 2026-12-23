@@ -15,13 +15,13 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if let child = vm.child {
                         ProfileSection(child: child)
+                        LevelSection(child: child)
                     }
 
                     Text("الروتينات والتذكير").font(.headline).padding(.top, 8)
                     ForEach(vm.settings) { setting in
                         RoutineRow(setting: setting) { await vm.update(setting) }
                     }
-
                     NavigationLink {
                         ContentInfoView()
                     } label: {
@@ -74,6 +74,35 @@ private struct ProfileSection: View {
             DatePicker("تاريخ ميلاد طفلك", selection: $child.birthDate,
                        in: ...Date(), displayedComponents: .date)
                 .padding().card()
+        }
+    }
+}
+
+/// Lets the mother change the communication level that decides which phrases she sees.
+private struct LevelSection: View {
+    @Bindable var child: Child
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("مستوى التواصل").font(.headline).padding(.top, 8)
+            ForEach(CommunicationLevel.allCases) { level in
+                let selected = child.level == level
+                Button { child.level = level } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(level.title).font(.headline)
+                            Text(level.subtitle).font(.footnote).foregroundStyle(Theme.text2)
+                        }
+                        Spacer()
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(selected ? Theme.mint : Theme.text2)
+                    }
+                    .padding().card()
+                }
+                .buttonStyle(.plain)
+            }
+            Text("المستوى وصفي ويتغير مع الوقت. الجمل تتغير حسبه.")
+                .font(.footnote).foregroundStyle(Theme.text2)
         }
     }
 }

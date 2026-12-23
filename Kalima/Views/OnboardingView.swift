@@ -1,39 +1,32 @@
 import SwiftUI
 import SwiftData
 
-/// 4 steps: welcome, how it works, about you, routines and reminder.
+/// 5 steps: welcome, how it works, about you, how your child communicates, routines and reminder.
 struct OnboardingView: View {
     @State private var vm: OnboardingViewModel
     @State private var step = 0
     @State private var isSaving = false
+
+    private let lastStep = 4
 
     init(context: ModelContext) {
         _vm = State(initialValue: OnboardingViewModel(context: context))
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                switch step {
-                case 0: welcome
-                case 1: howItWorks
-                case 2: aboutYou
-                default: routines
-                }
+        ZStack {
+            switch step {
+            case 0: welcome
+            case 1: howItWorks
+            case 2: aboutYou
+            case 3: communication
+            default: routines
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transition(.opacity)
-
-            if step > 0 { dots }
-
-            Button(buttonTitle) { next() }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(!canContinue)
-                .opacity(canContinue ? 1 : 0.5)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 20)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .background(Theme.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .animation(.easeInOut(duration: 0.25), value: step)
         .overlay(alignment: .topLeading) {
             if step > 1 {
@@ -49,20 +42,39 @@ struct OnboardingView: View {
         }
     }
 
+    // MARK: - Bottom bar (dots + main button)
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            if step > 0 { dots }
+
+            Button { next() } label: {
+                Text(buttonTitle)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .contentShape(Capsule())
+            .disabled(!canContinue)
+            .opacity(canContinue ? 1 : 0.5)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+        }
+        .background(Theme.background)
+    }
+
     // MARK: - Navigation
 
-    private var buttonTitle: String { (step == 0 || step == 3) ? "ابدأ" : "التالي" }
+    private var buttonTitle: String { (step == 0 || step == lastStep) ? "ابدأ" : "التالي" }
 
     private var canContinue: Bool {
         switch step {
         case 2: return vm.canContinueAboutYou
-        case 3: return vm.canSave && !isSaving
+        case lastStep: return vm.canSave && !isSaving
         default: return true
         }
     }
 
     private func next() {
-        if step < 3 {
+        if step < lastStep {
             step += 1
         } else {
             isSaving = true
@@ -72,12 +84,13 @@ struct OnboardingView: View {
 
     private var dots: some View {
         HStack(spacing: 8) {
-            ForEach(1..<4) { i in
+            ForEach(1..<(lastStep + 1), id: \.self) { i in
                 Capsule()
                     .fill(i == step ? Theme.mint : Theme.border)
                     .frame(width: i == step ? 28 : 8, height: 8)
             }
         }
+        .padding(.top, 8)
         .padding(.bottom, 16)
         .accessibilityHidden(true)
     }
@@ -151,7 +164,85 @@ struct OnboardingView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    // MARK: - Step 4: routines and reminder
+    // MARK: - Step 4: how your child communicates
+
+    private var communication: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("كيف يتواصل \(vm.childName.isEmpty ? "طفلك" : vm.childName)؟")
+                    .font(.largeTitle.bold())
+                Text("أسئلة بسيطة نختار منها جمل تناسبه")
+                    .foregroundStyle(Theme.text2).padding(.bottom, 6)
+
+                frequencyQuestion("هل يفهم طلبًا بسيطًا؟ (مثل: جيبي الكوب)",
+                                  selection: $vm.understanding)
+                frequencyQuestion("هل يختار بين شيئين؟ (مثل: عصير أو ماء)",
+                                  selection: $vm.choosing)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("كيف يطلب احتياجه غالبًا؟ (تقدرين تختارين أكثر من واحد)")
+                        .font(.subheadline.bold())
+                    ForEach(CommunicationMeans.allCases) { item in
+                        option(item.title, selected: vm.means.contains(item)) { vm.toggle(item) }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("المستوى المناسب للبداية").font(.subheadline.bold())
+                    ForEach(CommunicationLevel.allCases) { level in
+                        levelRow(level)
+                    }
+                }
+                .padding(.top, 4)
+
+                Text("هذي أسئلة وصفية تساعدنا نختار الجمل. ما هي اختبار ولا تشخيص، وتقدرين تغيرين المستوى بعدين من الإعدادات.")
+                    .font(.footnote).foregroundStyle(Theme.text2)
+                    .padding().frame(maxWidth: .infinity, alignment: .leading).card()
+            }
+            .padding(20).padding(.top, 30)
+        }
+    }
+
+    private func frequencyQuestion(_ question: String, selection: Binding<Frequency>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(question).font(.subheadline.bold())
+            ForEach(Frequency.allCases) { f in
+                option(f.title, selected: selection.wrappedValue == f) { selection.wrappedValue = f }
+            }
+        }
+    }
+
+    private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Theme.mint : Theme.text2)
+            }
+            .padding().card()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func levelRow(_ level: CommunicationLevel) -> some View {
+        let selected = vm.level == level
+        return Button { vm.chosenLevel = level } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(level.title).font(.headline)
+                    Text(level.subtitle).font(.footnote).foregroundStyle(Theme.text2)
+                }
+                Spacer()
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Theme.mint : Theme.text2)
+            }
+            .padding().card()
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Step 5: routines and reminder
 
     private var routines: some View {
         ScrollView {
