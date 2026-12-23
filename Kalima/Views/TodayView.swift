@@ -17,10 +17,15 @@ struct TodayView: View {
                 VStack(spacing: 16) {
                     header
                     phraseCard
-                    Label(vm.phrase.hint, systemImage: "lightbulb")
+                    Label(PhraseLibrary.noResponse, systemImage: "lightbulb")
                         .font(.footnote)
                         .foregroundStyle(Theme.text2)
                     doneButton
+                    Text("«\(PhraseLibrary.philosophy)»")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Theme.text2)
+                        .padding(.top, 8)
                 }
                 .padding(20)
             }
@@ -65,22 +70,35 @@ struct TodayView: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(Theme.surface2, in: Capsule())
                 .foregroundStyle(Theme.mint)
-            Text("«\(vm.phrase.text)»")
-                .font(.system(size: 32, weight: .bold))
-                .multilineTextAlignment(.center)
-            ForEach(Array(vm.phrase.steps.enumerated()), id: \.offset) { index, step in
+            Text(vm.card.emoji)
+                .font(.system(size: 72))
+                .accessibilityHidden(true)
+            Text("هدف اليوم: \(vm.card.goal)")
+                .font(.subheadline)
+                .foregroundStyle(Theme.text2)
+            Text("اختاري الأقرب لمستوى طفلك")
+                .font(.footnote.bold())
+                .foregroundStyle(Theme.mint)
+            ForEach(Array(vm.card.bank.enumerated()), id: \.offset) { index, item in
                 HStack(spacing: 12) {
                     Text("\(index + 1)")
                         .font(.footnote.bold())
                         .foregroundStyle(Theme.background)
                         .frame(width: 26, height: 26)
                         .background(Theme.mint, in: Circle())
-                    Text(step).font(.callout)
+                    Text("«\(item)»").font(.title3.bold())
                     Spacer()
                 }
                 .padding(12)
                 .background(Theme.background, in: RoundedRectangle(cornerRadius: 14))
             }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("كيف تتفاعلين").font(.footnote.bold()).foregroundStyle(Theme.mint)
+                Text(vm.card.guidance).font(.callout)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 14))
         }
         .card()
         .accessibilityElement(children: .combine)
@@ -208,5 +226,3 @@ private struct ConfettiView: View {
         .onAppear { fall = true }
     }
 }
-
-

@@ -1,79 +1,63 @@
 import Foundation
 
-struct Phrase: Identifiable, Hashable {
+/// One daily-routine card. Content comes from the speech-language specialist's guide
+/// (first draft, pending final scientific review).
+struct RoutineCard: Identifiable, Hashable {
     let id: String
     let routine: RoutineKind
-    let emoji: String         // picture shown with the phrase
-    let text: String          // the phrase the mother says
-    let steps: [String]       // 3 short steps
-    let hint: String          // "if he doesn't respond"
+    let emoji: String
+    let goal: String        // الهدف الوظيفي
+    let bank: [String]      // graded language bank: one word, two words, a short sentence
+    let guidance: String    // إرشاد الأم
+    let indicator: String   // مؤشر المتابعة
 }
 
-/// DRAFT CONTENT built from public guidance (Hanen "wait and respond", ASHA late language emergence,
-/// core words lists). Not reviewed by a specialist yet: replace or confirm the wording
-/// with a speech-language specialist before TestFlight / usability testing.
 enum PhraseLibrary {
-    private static let steps = [
-        "قولي الجملة وأريه الشي",
-        "انتظري 5 إلى 10 ثواني، خليه يحاول",
-        "ردّي عليه فوراً واحتفلي بأي محاولة: صوت أو إشارة أو نظرة"
+    /// Shown on every card when the child does not respond.
+    static let noResponse = "لو ما استجاب: قدمي نموذجًا طبيعيًا وتقبلي الصمت أو الإشارة، ثم واصلي الروتين دون ضغط."
+
+    static let philosophy = "لا تجعلي كل موقف مع طفلك اختبارًا للغة، بل اجعلي كل موقف فرصة لاكتسابها."
+
+    static let cards: [RoutineCard] = [
+        RoutineCard(
+            id: "meal", routine: .meal, emoji: "🍚",
+            goal: "طلب المزيد أو الرفض",
+            bank: ["زيادة", "أبغى زيادة", "أبغى زيادة رز"],
+            guidance: "قدمي خيارين من الطعام المناسب. علقي: رز، رز لذيذ. إذا أشار إلى الرز فقولي: تبغى رز؟ وقدميه.",
+            indicator: "تسجيل طلب أو رفض بأي وسيلة."),
+        RoutineCard(
+            id: "drink", routine: .drink, emoji: "💧",
+            goal: "التعبير عن العطش",
+            bank: ["موية", "أبغى موية", "أبغى موية باردة"],
+            guidance: "عند طلب الماء قولي: موية، تبغى موية؟ قدمي الماء مباشرة. إذا قال موية، وسعيها: تقصد أبغى موية. دون إلزامه بالتكرار.",
+            indicator: "تسجيل وسيلة الطلب وهل بادر الطفل."),
+        RoutineCard(
+            id: "play", routine: .play, emoji: "⚽",
+            goal: "الاختيار وتبادل الدور",
+            bank: ["دوري", "الحين دوري", "أبغى ألعب معك"],
+            guidance: "اختاري لعبة يحبها الطفل. علقي أثناء اللعب: الكرة تدور. استخدمي دوري ودورك، وتقبلي الإشارة.",
+            indicator: "تسجيل المبادرة أو تبادل الدور."),
+        RoutineCard(
+            id: "dress", routine: .dress, emoji: "👕",
+            goal: "الاختيار وطلب المساعدة",
+            bank: ["ساعديني", "ماما ساعديني", "ساعديني ألبس الجزمة"],
+            guidance: "اعرضي خيارين مناسبين. إذا مد يده للقميص فقولي: تبغى القميص الأزرق؟ ثم ساعديه.",
+            indicator: "تسجيل الاختيار أو طلب المساعدة."),
+        RoutineCard(
+            id: "bath", routine: .bath, emoji: "🛁",
+            goal: "وصف الإحساس والتوقف",
+            bank: ["حار", "الموية حارة", "الموية حارة علي"],
+            guidance: "علقي على الماء الآمن: الموية دافية. تقبلي أي إشارة لعدم الارتياح وأوقفي ما يزعجه فورًا. لا تعرضيه لحرارة غير آمنة للتدريب.",
+            indicator: "تسجيل التعبير عن الإحساس أو الرفض."),
+        RoutineCard(
+            id: "sleep", routine: .sleep, emoji: "🛏️",
+            goal: "التعبير عن الحاجة والراحة",
+            bank: ["بطانية", "أبغى بطانية", "غطيني بالبطانية"],
+            guidance: "خلال الاستعداد للنوم علقي بهدوء: بطانية ناعمة. إذا أشار إليها فقولي: تبغى بطانية؟ وقدميها.",
+            indicator: "تسجيل طلب الراحة أو التعبير عن الرغبة."),
     ]
 
-    private static func make(_ routine: RoutineKind, _ prefix: String,
-                             hint: String, _ texts: [String]) -> [Phrase] {
-        texts.enumerated().map { i, item in
-            // each item is "emoji|phrase"
-            let parts = item.split(separator: "|", maxSplits: 1).map(String.init)
-            return Phrase(id: "\(prefix)-\(i + 1)", routine: routine,
-                          emoji: parts.count == 2 ? parts[0] : routine.emoji,
-                          text: parts.last ?? item, steps: steps, hint: hint)
-        }
-    }
-
-    static let all: [Phrase] =
-        make(.meal, "meal",
-             hint: "لو ما رد، أريه الشي وخليه يشاور عليه. الإشارة محاولة تستاهل الاحتفال",
-             [
-            "💧|ماء… تبي ماء؟", "🍞|خبز… تبي خبز؟", "➕|كمان… تبي كمان؟", "🥛|حليب… حليب بارد",
-            "🌴|تمر… ياااي تمر", "🍌|موز… تبي موز؟", "🥄|لقمة… افتح فمك", "🔁|مرة ثانية… تبي مرة ثانية؟",
-            "🙋|ساعدني… تبي مساعدة؟", "📦|افتح… نفتح العلبة", "✋|خلاص… خلصنا", "🍽️|يلا… يلا ناكل",
-            "🧃|عصير… تبي عصير؟", "🍎|تفاحة… تفاحة حمراء", "🍚|رز… رز حار؟ لا، رز حلو", "🧀|جبن… تبي جبن؟",
-            "🍽️|صحن… وين الصحن؟", "🥄|ملعقة… ملعقة وحدة", "🌶️|حار… حار حار", "😋|لذيذ… ممم لذيذ",
-            "😌|شبعان… أنت شبعان", "🤤|جوعان… أنت جوعان", "🙋|أنا… أنا آكل", "🍪|بسكوت… بسكوت واحد"
-        ]) +
-        make(.bath, "bath",
-             hint: "لو ما رد، قلّديه: اللي يسويه من صوت أو حركة كرريه له، وانتظري مرة ثانية",
-             [
-            "💧|ماء… ماء دافي", "🫧|رغوة… رغوة كثيرة", "🦆|بطة… وين البطة؟", "⬆️|فوق… صب الماء فوق",
-            "⬇️|تحت… الماء تحت", "🐘|كبير… رغوة كبيرة", "🐭|صغير… بطة صغيرة", "🔁|مرة ثانية… تبي مرة ثانية؟",
-            "🙋|ساعدني… نغسل يدك؟", "🫧|فقاعة… فقاعة طارت", "🧺|ناشف… نشّف يدك", "🛁|خلاص… خلص الحمام",
-            "🧼|صابون… صابون ريحته حلوة", "🙌|غسّل… غسّل يدك", "🧖|منشفة… وين المنشفة؟", "🦶|رجل… اغسل رجلك",
-            "🫃|بطن… اغسل بطنك", "🧒|راس… اغسل راسك", "🥶|بارد… لا بارد", "🌡️|سخن… الماء سخن",
-            "🌊|ماي… ماي كثير", "🛁|يلا… يلا نتحمم", "👕|لبس… نلبس ثوبك", "✨|نظيف… أنت نظيف"
-        ]) +
-        make(.play, "play",
-             hint: "لو ما رد، العبي معه اللعبة بدون كلام وخليه يقود، وبعدها كرري الجملة",
-             [
-            "⚽|كرة… ارمي الكرة", "⬆️|فوق… تحت", "🚗|سيارة… سيارة تمشي", "🏃|يلا… وقف",
-            "📦|افتح… افتح الصندوق", "📥|داخل… حطها داخل", "📤|برا… طلعها برا", "🔁|مرة ثانية… ارمي مرة ثانية",
-            "🙋|ساعدني… تبي مساعدة؟", "🐢|بسرعة… ببطء", "🧸|دب… جا الدب", "👏|صفّق… صفّق معي",
-            "🎈|بالونة… بالونة كبيرة", "🧸|طاح… طاح الدب", "❓|وين؟… وين الكرة؟", "🧩|لعبة… أبي لعبة",
-            "🙌|ارفع… ارفع يدك", "🧱|ركّب… نركّب المكعبات", "✏️|رسم… نرسم دايرة", "🤸|قفز… نقفز مع بعض",
-            "🏠|بيت… نبني بيت", "🙋|أنا… دوري أنا", "👉|دورك… الحين دورك", "🚪|باب… افتح الباب"
-        ]) +
-        make(.sleep, "sleep",
-             hint: "لو ما رد، لا تضغطي عليه. ممكن تكون جملة وحدة بس كفاية الليلة",
-             [
-            "😴|نوم… تصبح على خير", "🌙|ليل… جا الليل", "🛏️|سرير… يلا السرير", "💡|ضو… طفّي الضو",
-            "🌜|قمر… شوف القمر", "🧸|بطانية… غطّي الدب", "📖|كتاب… نقرأ كتاب", "🔁|مرة ثانية… نقرأ مرة ثانية",
-            "👋|باي… باي باي", "😘|بوسة… بوسة حلوة", "🤫|هس… هس، نوم", "🥱|نعسان… أنت نعسان",
-            "⭐|نجمة… شوف النجمة", "🛌|وسادة… وسادة ناعمة", "😴|نوم… الدب ينام", "🤗|تعال… تعال ننام",
-            "😌|عيون… سكّر عيونك", "🫂|حضن… نبي حضن", "🌃|ليلة… ليلة سعيدة", "💭|أحلام… أحلام حلوة",
-            "🛏️|غطاء… نغطيك", "📚|قصة… نسمع قصة", "🤫|هادي… نبي هدوء", "😴|خلاص… خلاص نوم"
-        ])
-
-    static func phrases(for routine: RoutineKind) -> [Phrase] {
-        let list = all.filter { $0.routine == routine }
-        return list.isEmpty ? all : list
+    static func card(for routine: RoutineKind) -> RoutineCard {
+        cards.first { $0.routine == routine } ?? cards[0]
     }
 }

@@ -7,7 +7,7 @@ final class OnboardingViewModel {
     var motherName = ""
     var childName = ""
     var birthDate = Calendar.current.date(byAdding: .month, value: -24, to: Date()) ?? Date()
-    var selectedRoutines: Set<RoutineKind> = [.meal, .bath]
+    var selectedRoutines: Set<RoutineKind> = [.meal, .play, .sleep]
     var remindersOn = true
     var reminderTime = Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? Date()
 
@@ -48,5 +48,3 @@ final class OnboardingViewModel {
         }
     }
 }
-
-

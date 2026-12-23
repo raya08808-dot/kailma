@@ -43,7 +43,7 @@ struct KalimaProgressView: View {
                         stat("+\(vm.newThisWeek)", "هذا الأسبوع")
                     }
 
-                    Text("معلومة: يُستخدم معيار «أقل من 50 كلمة وبدون جملتين بعمر 24 شهرًا» للتأخر المبكر. هذا ليس تشخيصًا.")
+                    Text("التطبيق لا يشخّص ولا يقارن بين الأطفال. استشيري مختص النطق واللغة عند استمرار صعوبات الفهم أو التعبير، وراجعي السمع عند الاشتباه بمشكلة سمعية.")
                         .font(.caption).foregroundStyle(Theme.text2).padding().card()
 
                     Button { showReport = true } label: {

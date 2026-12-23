@@ -21,6 +21,20 @@ struct SettingsView: View {
                     ForEach(vm.settings) { setting in
                         RoutineRow(setting: setting) { await vm.update(setting) }
                     }
+
+                    NavigationLink {
+                        ContentInfoView()
+                    } label: {
+                        HStack {
+                            Label("المحتوى والسلامة والمراجع", systemImage: "book.closed")
+                            Spacer()
+                            Image(systemName: "chevron.left").font(.footnote).foregroundStyle(Theme.text2)
+                        }
+                        .padding().card()
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
+
                     Text("البيانات تُحفظ في iCloud الخاص بك فقط.")
                         .font(.footnote).foregroundStyle(Theme.text2).padding(.top, 8)
                 }

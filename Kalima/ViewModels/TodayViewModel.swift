@@ -9,7 +9,7 @@ final class TodayViewModel {
 
     private(set) var child: Child?
     private(set) var routine: RoutineKind = .meal
-    private(set) var phrase: Phrase = PhraseLibrary.all[0]
+    private(set) var card: RoutineCard = PhraseLibrary.cards[0]
     private(set) var isDoneToday = false
     var showCelebration = false
     /// How many extra activities the mother asked for today ("نشاط ثاني").
@@ -25,18 +25,17 @@ final class TodayViewModel {
         return mother.isEmpty ? "صباح الخير" : "صباح الخير يا \(mother)"
     }
 
-    /// Picks one phrase per day, rotating through the routines the mother enabled.
+    /// Picks one routine card per day, rotating through the routines the mother enabled.
     func refresh(now: Date = .now) {
         child = try? context.fetch(FetchDescriptor<Child>()).first
         let enabled = enabledRoutines()
         let day = (calendar.ordinality(of: .day, in: .era, for: now) ?? 0) + extraActivities
         routine = enabled[day % enabled.count]
-        let list = PhraseLibrary.phrases(for: routine)
-        phrase = list[(day / enabled.count) % list.count]
+        card = PhraseLibrary.card(for: routine)
         if extraActivities == 0 { isDoneToday = completion(on: now) != nil }
     }
 
-    /// Called from the celebration screen: moves to the next routine / phrase for today.
+    /// Called from the celebration screen: moves to the next routine card for today.
     func nextActivity() {
         extraActivities += 1
         isDoneToday = false

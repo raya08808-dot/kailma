@@ -2,22 +2,27 @@ import Foundation
 import SwiftData
 
 enum RoutineKind: String, CaseIterable, Codable, Identifiable {
-    case meal, bath, play, sleep
+    // The six daily situations chosen by the team. Raw values are stored in SwiftData / CloudKit.
+    case meal, drink, play, dress, bath, sleep
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .meal:  return "وقت الفطور"
-        case .bath:  return "وقت الحمام"
-        case .play:  return "وقت اللعب"
-        case .sleep: return "وقت النوم"
+        case .meal:  return "الأكل"
+        case .drink: return "الشرب"
+        case .play:  return "اللعب"
+        case .dress: return "اللبس"
+        case .bath:  return "الاستحمام"
+        case .sleep: return "النوم"
         }
     }
     var emoji: String {
         switch self {
-        case .meal: return "🍞"
-        case .bath: return "🛁"
-        case .play: return "🧸"
+        case .meal:  return "🍽️"
+        case .drink: return "🥤"
+        case .play:  return "🧸"
+        case .dress: return "👕"
+        case .bath:  return "🛁"
         case .sleep: return "🌙"
         }
     }

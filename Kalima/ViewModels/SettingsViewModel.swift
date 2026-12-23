@@ -15,7 +15,13 @@ final class SettingsViewModel {
 
     func refresh() {
         child = try? context.fetch(FetchDescriptor<Child>()).first
-        let all = (try? context.fetch(FetchDescriptor<RoutineSetting>())) ?? []
+        var all = (try? context.fetch(FetchDescriptor<RoutineSetting>())) ?? []
+        // Older installs may miss the routines added later (الشرب، اللبس): add them switched off.
+        for kind in RoutineKind.allCases where !all.contains(where: { $0.routine == kind }) {
+            let setting = RoutineSetting(routine: kind, isEnabled: false)
+            context.insert(setting)
+            all.append(setting)
+        }
         settings = all.sorted {
             (RoutineKind.allCases.firstIndex(of: $0.routine) ?? 0) < (RoutineKind.allCases.firstIndex(of: $1.routine) ?? 0)
         }

@@ -142,7 +142,7 @@ struct OnboardingView: View {
                            in: ...Date(), displayedComponents: .date)
                     .padding().card()
 
-                Text("نستخدم العمر عشان نختار لك جمل مناسبة. هذي مو أداة تشخيص.")
+                Text("نستخدم الاسم والعمر عشان نخصص التطبيق لكم. هذي مو أداة تشخيص.")
                     .font(.footnote).foregroundStyle(Theme.text2)
                     .padding().frame(maxWidth: .infinity, alignment: .leading).card()
             }
