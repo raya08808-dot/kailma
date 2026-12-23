@@ -1,13 +1,13 @@
 import Foundation
 
-/// One daily-routine card. Content comes from the speech-language specialist's guide
-/// (first draft, pending final scientific review).
+/// One daily-routine card. Content follows the speech-language specialist's guide
+/// (drafted from her principles; final scientific review pending).
 struct RoutineCard: Identifiable, Hashable {
     let id: String
     let routine: RoutineKind
     let emoji: String
     let goal: String        // الهدف الوظيفي
-    let early: [String]     // level 1: gesture, sound, picture (draft, pending specialist review)
+    let early: [String]     // level 1: gesture, sound, picture
     let bank: [String]      // level 2-3: one word, two words, a short sentence
     let guidance: String    // إرشاد الأم
     let indicator: String   // مؤشر المتابعة
@@ -32,6 +32,8 @@ enum PhraseLibrary {
     static let philosophy = "لا تجعلي كل موقف مع طفلك اختبارًا للغة، بل اجعلي كل موقف فرصة لاكتسابها."
 
     static let cards: [RoutineCard] = [
+
+        // MARK: - الأكل
         RoutineCard(
             id: "meal", routine: .meal, emoji: "🍚",
             goal: "طلب المزيد أو الرفض",
@@ -42,6 +44,26 @@ enum PhraseLibrary {
             guidance: "قدمي خيارين من الطعام المناسب. علقي: رز، رز لذيذ. إذا أشار إلى الرز فقولي: تبغى رز؟ وقدميه.",
             indicator: "تسجيل طلب أو رفض بأي وسيلة."),
         RoutineCard(
+            id: "meal2", routine: .meal, emoji: "🍞",
+            goal: "الاختيار بين شيئين",
+            early: ["قدمي خيارين وأشيري لكل واحد: هذا رز، وهذا خبز",
+                    "انتظري ثواني ليشير أو يمد يده",
+                    "أرينه صورتين وقولي: رز، خبز"],
+            bank: ["رز", "أبغى رز", "أبغى رز مع دجاج"],
+            guidance: "قدمي خيارين أمامه بدون ضغط وسمي كل واحد بوضوح: رز، خبز. إذا أشار أو مد يده فقولي: رز، تبغى رز؟ وقدميه فورًا.",
+            indicator: "تسجيل هل اختار، وبأي وسيلة."),
+        RoutineCard(
+            id: "meal3", routine: .meal, emoji: "🌴",
+            goal: "تسمية الأكل",
+            early: ["أمسكي التمرة وقولي: تمر، وانتظري",
+                    "اصدري صوتًا قريبًا «تـ…» وانتظري",
+                    "أرينه صورة التمر وقولي: تمر"],
+            bank: ["تمر", "تمر حلو", "أبغى تمر حلو"],
+            guidance: "علقي على ما يأكله بكلمات بسيطة: تمر، تمر حلو. إذا قال تمر فقولي: تمر حلو! دون أن تطلبي منه التكرار.",
+            indicator: "تسجيل الكلمة أو الإشارة التي استخدمها."),
+
+        // MARK: - الشرب
+        RoutineCard(
             id: "drink", routine: .drink, emoji: "💧",
             goal: "التعبير عن العطش",
             early: ["أشيري لكوب الماء وقولي: موية",
@@ -50,6 +72,26 @@ enum PhraseLibrary {
             bank: ["موية", "أبغى موية", "أبغى موية باردة"],
             guidance: "عند طلب الماء قولي: موية، تبغى موية؟ قدمي الماء مباشرة. إذا قال موية، وسعيها: تقصد أبغى موية. دون إلزامه بالتكرار.",
             indicator: "تسجيل وسيلة الطلب وهل بادر الطفل."),
+        RoutineCard(
+            id: "drink2", routine: .drink, emoji: "🧃",
+            goal: "الاختيار بين شيئين",
+            early: ["أشيري للعصير ثم للماء وقولي: عصير، موية",
+                    "اصدري صوتًا قريبًا «عـ…» وانتظري",
+                    "أرينه صورتين وقولي: عصير، موية"],
+            bank: ["عصير", "أبغى عصير", "أبغى عصير برتقال"],
+            guidance: "قدمي كوبين ببطء وسمي كل واحد. تقبلي أي اختيار بالنظر أو الإشارة أو الكلمة، وقدميه فورًا.",
+            indicator: "تسجيل الاختيار والوسيلة."),
+        RoutineCard(
+            id: "drink3", routine: .drink, emoji: "🥛",
+            goal: "التعبير عن الانتهاء",
+            early: ["أرينه الكوب الفارغ وقولي: خلص",
+                    "اصدري صوتًا قريبًا «خـ…» وانتظري",
+                    "أرينه صورة الكوب وقولي: خلص"],
+            bank: ["خلص", "الموية خلصت", "الموية خلصت أبغى زيادة"],
+            guidance: "حين ينتهي من الشرب علقي: خلصت الموية، خلص. إذا أشار للكوب الفارغ فقولي: تبغى زيادة؟ وانتظري ثواني.",
+            indicator: "تسجيل طلب الزيادة أو الإعلان عن الانتهاء."),
+
+        // MARK: - اللعب
         RoutineCard(
             id: "play", routine: .play, emoji: "⚽",
             goal: "الاختيار وتبادل الدور",
@@ -60,6 +102,26 @@ enum PhraseLibrary {
             guidance: "اختاري لعبة يحبها الطفل. علقي أثناء اللعب: الكرة تدور. استخدمي دوري ودورك، وتقبلي الإشارة.",
             indicator: "تسجيل المبادرة أو تبادل الدور."),
         RoutineCard(
+            id: "play2", routine: .play, emoji: "🔁",
+            goal: "طلب الاستمرار في اللعب",
+            early: ["توقفي عن اللعب ثواني وانتظري إشارته، ثم قولي: كمان",
+                    "اصدري صوتًا قريبًا «كـ…» وانتظري",
+                    "أرينه صورة اللعبة وقولي: كمان"],
+            bank: ["كمان", "أبغى كمان", "أبغى ألعب كمان"],
+            guidance: "العبي معه لعبة يحبها ثم توقفي ثواني بهدوء. إذا نظر أو أشار أو قال شيئًا فقولي: كمان! وأكملي اللعب.",
+            indicator: "تسجيل طلبه للاستمرار بأي وسيلة."),
+        RoutineCard(
+            id: "play3", routine: .play, emoji: "🎈",
+            goal: "تسمية اللعبة أو الفعل",
+            early: ["أمسكي الكرة وقولي: كرة، وارميها ببطء",
+                    "اصدري صوتًا قريبًا «كـ…» وانتظري",
+                    "أرينه صورة الكرة وقولي: كرة"],
+            bank: ["كرة", "الكرة تدور", "الكرة تدور وتدور"],
+            guidance: "علقي على ما يحصل أثناء اللعب: كرة، الكرة تدور. لا تسألي: وش هذا؟ بل قدمي الكلمة كنموذج طبيعي.",
+            indicator: "تسجيل كلمة أو إشارة جديدة أثناء اللعب."),
+
+        // MARK: - اللبس
+        RoutineCard(
             id: "dress", routine: .dress, emoji: "👕",
             goal: "الاختيار وطلب المساعدة",
             early: ["قدمي القميص بيدك وقولي: ساعديني",
@@ -68,6 +130,26 @@ enum PhraseLibrary {
             bank: ["ساعديني", "ماما ساعديني", "ساعديني ألبس الجزمة"],
             guidance: "اعرضي خيارين مناسبين. إذا مد يده للقميص فقولي: تبغى القميص الأزرق؟ ثم ساعديه.",
             indicator: "تسجيل الاختيار أو طلب المساعدة."),
+        RoutineCard(
+            id: "dress2", routine: .dress, emoji: "👟",
+            goal: "تسمية الملابس",
+            early: ["أشيري للجزمة وقولي: جزمة",
+                    "اصدري صوتًا قريبًا «جـ…» وانتظري",
+                    "أرينه صورة الجزمة وقولي: جزمة"],
+            bank: ["جزمة", "أبغى جزمة", "أبغى الجزمة الحمراء"],
+            guidance: "سمي كل قطعة أثناء اللبس: جزمة، جزمة حمراء. إذا أشار لها فقولي: تبغى الجزمة؟ وناوليه إياها.",
+            indicator: "تسجيل تسمية أو إشارة لقطعة ملابس."),
+        RoutineCard(
+            id: "dress3", routine: .dress, emoji: "🧥",
+            goal: "التعبير عن عدم الراحة",
+            early: ["المسي القميص بيدك وقولي: ضيق",
+                    "اصدري صوتًا قريبًا «ضـ…» وانتظري",
+                    "أرينه صورة القميص وقولي: ضيق"],
+            bank: ["ضيق", "القميص ضيق", "القميص ضيق علي"],
+            guidance: "إذا أبدى انزعاجًا من القطعة فقولي: القميص ضيق؟ وغيريه بهدوء. تقبلي أي وسيلة للتعبير.",
+            indicator: "تسجيل التعبير عن عدم الراحة بأي وسيلة."),
+
+        // MARK: - الاستحمام
         RoutineCard(
             id: "bath", routine: .bath, emoji: "🛁",
             goal: "وصف الإحساس والتوقف",
@@ -78,6 +160,26 @@ enum PhraseLibrary {
             guidance: "علقي على الماء الآمن: الموية دافية. تقبلي أي إشارة لعدم الارتياح وأوقفي ما يزعجه فورًا. لا تعرضيه لحرارة غير آمنة للتدريب.",
             indicator: "تسجيل التعبير عن الإحساس أو الرفض."),
         RoutineCard(
+            id: "bath2", routine: .bath, emoji: "🧼",
+            goal: "تسمية أدوات الاستحمام",
+            early: ["أرينه الصابون وقولي: صابون",
+                    "اصدري صوتًا قريبًا «صـ…» وانتظري",
+                    "أرينه صورة الصابون وقولي: صابون"],
+            bank: ["صابون", "أبغى صابون", "أبغى صابون ريحته حلوة"],
+            guidance: "سمي ما تستخدمينه أثناء الاستحمام: صابون، شامبو. إذا مد يده للصابون فقولي: تبغى الصابون؟ وناوليه.",
+            indicator: "تسجيل تسمية أو طلب لأداة."),
+        RoutineCard(
+            id: "bath3", routine: .bath, emoji: "🧺",
+            goal: "التعبير عن الانتهاء",
+            early: ["أشيري لنهاية الاستحمام وقولي: خلصنا",
+                    "اصدري صوتًا قريبًا «خـ…» وانتظري",
+                    "أرينه صورة المنشفة وقولي: منشفة"],
+            bank: ["خلص", "خلصنا استحمام", "خلصنا أبغى منشفة"],
+            guidance: "عند نهاية الاستحمام علقي: خلصنا، المنشفة. إذا قال خلص أو أشار لها فقولي: خلصنا، تبغى المنشفة؟ وناوليه.",
+            indicator: "تسجيل طلب الانتهاء أو المنشفة."),
+
+        // MARK: - النوم
+        RoutineCard(
             id: "sleep", routine: .sleep, emoji: "🛏️",
             goal: "التعبير عن الحاجة والراحة",
             early: ["ضمي البطانية وقولي: بطانية",
@@ -86,9 +188,37 @@ enum PhraseLibrary {
             bank: ["بطانية", "أبغى بطانية", "غطيني بالبطانية"],
             guidance: "خلال الاستعداد للنوم علقي بهدوء: بطانية ناعمة. إذا أشار إليها فقولي: تبغى بطانية؟ وقدميها.",
             indicator: "تسجيل طلب الراحة أو التعبير عن الرغبة."),
+        RoutineCard(
+            id: "sleep2", routine: .sleep, emoji: "🧸",
+            goal: "طلب لعبة النوم المفضلة",
+            early: ["أرينه الدبدوب وقولي: دبدوب",
+                    "اصدري صوتًا قريبًا «دَ…» وانتظري",
+                    "أرينه صورة الدبدوب وقولي: دبدوب"],
+            bank: ["دبدوب", "أبغى دبدوب", "أبغى الدبدوب ينام معي"],
+            guidance: "قدمي له لعبته المفضلة وسميها: دبدوب. إذا مد يده فقولي: تبغى الدبدوب؟ وقدميه.",
+            indicator: "تسجيل الطلب أو الإشارة."),
+        RoutineCard(
+            id: "sleep3", routine: .sleep, emoji: "🌙",
+            goal: "التعبير عن التعب والنوم",
+            early: ["ضمي يديك بجانب خدك كأنك تنامين وقولي: نوم",
+                    "اصدري صوتًا قريبًا «نـ…» وانتظري",
+                    "أرينه صورة السرير وقولي: نوم"],
+            bank: ["نوم", "أبغى أنام", "أبغى أنام الحين"],
+            guidance: "عند الاستعداد للنوم علقي بهدوء: نوم، تصبح على خير. إذا أشار للسرير أو قال نوم فقولي: تبغى تنام؟ وساعديه.",
+            indicator: "تسجيل التعبير عن الرغبة في النوم."),
     ]
 
-    static func card(for routine: RoutineKind, level: CommunicationLevel = .word) -> RoutineCard {
-        (cards.first { $0.routine == routine } ?? cards[0]).adapted(to: level)
+    /// All cards of one routine, in order.
+    static func variants(for routine: RoutineKind) -> [RoutineCard] {
+        let list = cards.filter { $0.routine == routine }
+        return list.isEmpty ? [cards[0]] : list
+    }
+
+    /// `variant` rotates through the routine's cards so the same one does not repeat every time.
+    static func card(for routine: RoutineKind,
+                     level: CommunicationLevel = .word,
+                     variant: Int = 0) -> RoutineCard {
+        let list = variants(for: routine)
+        return list[abs(variant) % list.count].adapted(to: level)
     }
 }
