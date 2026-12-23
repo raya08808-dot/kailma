@@ -5,6 +5,7 @@ struct TodayView: View {
     private let context: ModelContext
     @State private var vm: TodayViewModel
     @State private var showSettings = false
+    @ScaledMetric(relativeTo: .footnote) private var badge: CGFloat = 26
 
     init(context: ModelContext) {
         self.context = context
@@ -50,6 +51,8 @@ struct TodayView: View {
                 Text("اليوم مع \(vm.child?.name ?? "")")
                     .font(.subheadline).foregroundStyle(Theme.text2)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             Spacer()
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
@@ -70,6 +73,7 @@ struct TodayView: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(Theme.surface2, in: Capsule())
                 .foregroundStyle(Theme.mint)
+                .accessibilityLabel("الروتين: \(vm.routine.title)")
             Text(vm.card.emoji)
                 .font(.system(size: 72))
                 .accessibilityHidden(true)
@@ -84,13 +88,15 @@ struct TodayView: View {
                     Text("\(index + 1)")
                         .font(.footnote.bold())
                         .foregroundStyle(Theme.background)
-                        .frame(width: 26, height: 26)
+                        .frame(width: badge, height: badge)
                         .background(Theme.mint, in: Circle())
                     Text("«\(item)»").font(.title3.bold())
                     Spacer()
                 }
                 .padding(12)
                 .background(Theme.background, in: RoundedRectangle(cornerRadius: 14))
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("الاقتراح \(index + 1): \(item)")
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("كيف تتفاعلين").font(.footnote.bold()).foregroundStyle(Theme.mint)
@@ -99,9 +105,10 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 14))
+            .accessibilityElement(children: .combine)
         }
         .card()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     private var doneButton: some View {
@@ -112,6 +119,7 @@ struct TodayView: View {
             .buttonStyle(PrimaryButtonStyle())
             .disabled(vm.isDoneToday)
             .opacity(vm.isDoneToday ? 0.5 : 1)
+            .accessibilityHint(vm.isDoneToday ? "" : "يسجل أنكم سويتم نشاط اليوم")
 
             if vm.isDoneToday {
                 Button { vm.nextActivity() } label: {
@@ -121,6 +129,7 @@ struct TodayView: View {
                         .foregroundStyle(Theme.mint)
                         .overlay(Capsule().stroke(Theme.mint, lineWidth: 1.5))
                 }
+                .accessibilityHint("يعرض بطاقة ثانية لليوم")
             }
         }
     }
@@ -130,28 +139,36 @@ struct CelebrationView: View {
     let childName: String
     let onAnotherActivity: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
     @State private var wiggle = false
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            ConfettiView().ignoresSafeArea().allowsHitTesting(false)
+            if !reduceMotion {
+                ConfettiView()
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
 
             VStack(spacing: 20) {
                 Spacer()
                 Text("😄")
                     .font(.system(size: 120))
                     .scaleEffect(appeared ? 1 : 0.2)
-                    .rotationEffect(.degrees(wiggle ? 8 : -8))
+                    .rotationEffect(.degrees(reduceMotion ? 0 : (wiggle ? 8 : -8)))
                     .animation(.spring(response: 0.6, dampingFraction: 0.45), value: appeared)
                     .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: wiggle)
+                    .accessibilityHidden(true)
                 Text("أحسنتم! 🎉")
                     .font(.largeTitle.bold())
                     .foregroundStyle(Theme.mint)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 20)
                     .animation(.easeOut(duration: 0.5).delay(0.25), value: appeared)
+                    .accessibilityAddTraits(.isHeader)
                 Text("أنتِ و\(childName) سوّيتوها اليوم\nكل محاولة تُحسب")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.text2)
@@ -178,8 +195,10 @@ struct CelebrationView: View {
         }
         .onAppear {
             appeared = true
-            wiggle = true
+            wiggle = !reduceMotion
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            UIAccessibility.post(notification: .announcement,
+                                 argument: "أحسنتم! أنتِ و\(childName) سوّيتوها اليوم")
         }
     }
 }

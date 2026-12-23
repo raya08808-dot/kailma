@@ -15,7 +15,7 @@ struct AddEntryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Picker("", selection: $vm.kind) {
+                    Picker("نوع الإدخال", selection: $vm.kind) {
                         Text("كلمة").tag(EntryKind.word)
                         Text("إشارة").tag(EntryKind.gesture)
                     }
@@ -51,45 +51,44 @@ struct AddEntryView: View {
             TextField("الكلمة", text: $vm.wordText)
                 .font(.title.bold())
                 .padding().card()
+                .accessibilityLabel("الكلمة اللي قالها طفلك")
         }
     }
 
     private var gestureForm: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("وش سوّى طفلك؟").font(.footnote).foregroundStyle(Theme.text2)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                 ForEach(GesturePreset.allCases) { g in
+                    let selected = vm.selectedGesture == g
                     Button {
                         vm.selectedGesture = g; vm.customGesture = ""
                     } label: {
                         VStack(spacing: 4) {
-                            Text(g.emoji).font(.largeTitle)
+                            Text(g.emoji).font(.largeTitle).accessibilityHidden(true)
                             Text(g.rawValue).font(.caption)
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(vm.selectedGesture == g ? Theme.surface2 : Theme.surface,
+                        .background(selected ? Theme.surface2 : Theme.surface,
                                     in: RoundedRectangle(cornerRadius: 18))
                         .overlay(RoundedRectangle(cornerRadius: 18)
-                            .stroke(vm.selectedGesture == g ? Theme.mint : Theme.border, lineWidth: 2))
+                            .stroke(selected ? Theme.mint : Theme.border, lineWidth: 2))
+                        .overlay(alignment: .topTrailing) {
+                            if selected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(Theme.mint)
+                                    .padding(6)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(g.rawValue)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
             TextField("أو اكتبي إشارة ثانية…", text: $vm.customGesture)
                 .padding().card()
         }
     }
-}
-
-#Preview {
-    let container = try! ModelContainer(
-        for: Child.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-
-    AddEntryView(
-        context: container.mainContext,
-        child: nil,
-        onSaved: { _ in }
-    )
 }
