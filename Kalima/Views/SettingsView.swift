@@ -13,7 +13,11 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("الروتينات والتذكير").font(.headline)
+                    if let child = vm.child {
+                        ProfileSection(child: child)
+                    }
+
+                    Text("الروتينات والتذكير").font(.headline).padding(.top, 8)
                     ForEach(vm.settings) { setting in
                         RoutineRow(setting: setting) { await vm.update(setting) }
                     }
@@ -27,8 +31,35 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .presentationBackground(Theme.background)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("تم") { vm.saveProfile(); dismiss() }
+                        .disabled(!vm.profileIsValid)
+                }
             }
+        }
+    }
+}
+
+/// Lets the mother fix a misspelled name or the birth date.
+private struct ProfileSection: View {
+    @Bindable var child: Child
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("معلوماتكم").font(.headline)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("اسمك").font(.footnote).foregroundStyle(Theme.text2)
+                TextField("اسمك", text: $child.motherName)
+            }
+            .padding().card()
+            VStack(alignment: .leading, spacing: 4) {
+                Text("اسم طفلك").font(.footnote).foregroundStyle(Theme.text2)
+                TextField("اسم طفلك", text: $child.name)
+            }
+            .padding().card()
+            DatePicker("تاريخ ميلاد طفلك", selection: $child.birthDate,
+                       in: ...Date(), displayedComponents: .date)
+                .padding().card()
         }
     }
 }
@@ -67,4 +98,3 @@ private struct RoutineRow: View {
         .onChange(of: setting.reminderMinute) { _, _ in Task { await onChange() } }
     }
 }
-

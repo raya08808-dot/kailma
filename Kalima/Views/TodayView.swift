@@ -87,12 +87,24 @@ struct TodayView: View {
     }
 
     private var doneButton: some View {
-        Button { vm.markDone() } label: {
-            Label(vm.isDoneToday ? "تم اليوم" : "سوّيته", systemImage: "checkmark")
+        VStack(spacing: 12) {
+            Button { vm.markDone() } label: {
+                Label(vm.isDoneToday ? "تم اليوم" : "سوّيته", systemImage: "checkmark")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(vm.isDoneToday)
+            .opacity(vm.isDoneToday ? 0.5 : 1)
+
+            if vm.isDoneToday {
+                Button { vm.nextActivity() } label: {
+                    Label("نشاط ثاني", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .foregroundStyle(Theme.mint)
+                        .overlay(Capsule().stroke(Theme.mint, lineWidth: 1.5))
+                }
+            }
         }
-        .buttonStyle(PrimaryButtonStyle())
-        .disabled(vm.isDoneToday)
-        .opacity(vm.isDoneToday ? 0.5 : 1)
     }
 }
 

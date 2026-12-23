@@ -3,9 +3,12 @@ import SwiftData
 import Charts
 
 struct KalimaProgressView: View {
+    private let context: ModelContext
     @State private var vm: ProgressViewModel
+    @State private var showReport = false
 
     init(context: ModelContext) {
+        self.context = context
         _vm = State(initialValue: ProgressViewModel(context: context))
     }
 
@@ -43,7 +46,7 @@ struct KalimaProgressView: View {
                     Text("معلومة: يُستخدم معيار «أقل من 50 كلمة وبدون جملتين بعمر 24 شهرًا» للتأخر المبكر. هذا ليس تشخيصًا.")
                         .font(.caption).foregroundStyle(Theme.text2).padding().card()
 
-                    ShareLink(item: vm.shareSummary) {
+                    Button { showReport = true } label: {
                         Label("مشاركة مع الأخصائي", systemImage: "square.and.arrow.up")
                             .font(.headline).foregroundStyle(Theme.mint)
                             .frame(maxWidth: .infinity, minHeight: 52)
@@ -54,6 +57,7 @@ struct KalimaProgressView: View {
             }
             .background(Theme.background)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showReport) { ReportView(context: context) }
             .onAppear { vm.refresh() }
         }
     }
