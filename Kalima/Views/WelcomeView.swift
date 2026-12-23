@@ -21,9 +21,9 @@ struct WelcomeView: View {
                             .scaleEffect(appeared ? 1 : 0.4)
                             .animation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.5), value: appeared)
                         VStack(spacing: 2) {
-                            Text("Kalima")
+                            Text("Rifqa")
                                 .font(.system(size: titleSize, weight: .bold))
-                            Text("كلمة")
+                            Text("رِفقة")
                                 .font(.system(size: subtitleSize))
                                 .foregroundStyle(Theme.mint)
                         }
@@ -46,7 +46,7 @@ struct WelcomeView: View {
         }
         .onAppear { appeared = true }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("كلمة. جملة صغيرة كل يوم، وفرحة كبيرة بكل كلمة")
+        .accessibilityLabel("رِفقة. جملة صغيرة كل يوم، وفرحة كبيرة بكل كلمة")
     }
 }
 

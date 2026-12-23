@@ -108,7 +108,7 @@ struct OnboardingView: View {
     private var howItWorks: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("كيف يشتغل Kalima؟").font(.largeTitle.bold())
+                Text("كيف يشتغل رِفقة؟").font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
                 Text("ثلاث خطوات بسيطة").foregroundStyle(Theme.text2)
                     .padding(.bottom, 6)
@@ -120,7 +120,7 @@ struct OnboardingView: View {
                 infoCard(emoji: "📈", title: "شوفي تقدمه",
                          text: "رسم بياني وملخص تقدرين تشاركينه مع الأخصائي")
 
-                Text("Kalima ما يشخّص الطفل. هو يساعدك تتدربين معه وتتابعين تقدمه.")
+                Text("رِفقة ما يشخّص الطفل. هو يساعدك تتدربين معه وتتابعين تقدمه.")
                     .font(.footnote).foregroundStyle(Theme.text2)
                     .padding().frame(maxWidth: .infinity, alignment: .leading).card()
             }

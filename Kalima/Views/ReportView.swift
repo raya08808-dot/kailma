@@ -16,6 +16,8 @@ struct ReportView: View {
                 Text("راجعي الملخص قبل الإرسال")
                     .font(.subheadline).foregroundStyle(Theme.text2)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
 
             HStack(spacing: 8) {
                 ForEach(ReportRange.allCases) { r in
@@ -28,6 +30,7 @@ struct ReportView: View {
                             .overlay(Capsule().stroke(Theme.border))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(vm.range == r ? .isSelected : [])
                 }
             }
 
@@ -49,6 +52,7 @@ struct ReportView: View {
                     Text("مشاركة")
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .accessibilityHint("يشارك التقرير كملف PDF")
             }
         }
         .padding(20)
@@ -73,7 +77,7 @@ struct ReportCard: View {
             HStack {
                 Text("تقرير تقدم \(data.childName)").font(.title3.bold())
                 Spacer()
-                Text("Kalima").font(.caption).foregroundStyle(muted)
+                Text("Rifqa").font(.caption).foregroundStyle(muted)
             }
             Text("العمر: \(data.ageText) · \(data.rangeText)")
                 .font(.caption).foregroundStyle(muted)
@@ -92,6 +96,7 @@ struct ReportCard: View {
             }
             .frame(height: 90)
             .padding(.vertical, 6)
+            .accessibilityHidden(true)
 
             Text("كلمات جديدة").font(.subheadline.bold())
             if data.newEntries.isEmpty {
@@ -104,6 +109,7 @@ struct ReportCard: View {
                         Spacer()
                         Text(e.dateText).font(.caption).foregroundStyle(muted)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
 
@@ -131,6 +137,7 @@ struct ReportCard: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
         .background(tile, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 }
 

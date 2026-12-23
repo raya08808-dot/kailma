@@ -15,7 +15,7 @@ enum NotificationService {
         guard setting.isEnabled, setting.remindersOn else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "كلمة اليوم جاهزة"
+        content.title = "رِفقة: نشاط اليوم جاهز"
         content.body = setting.routine.title
         content.sound = .default
 
