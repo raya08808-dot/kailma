@@ -19,6 +19,7 @@ struct SettingsView: View {
                     }
 
                     Text("الروتينات والتذكير").font(.headline).padding(.top, 8)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(vm.settings) { setting in
                         RoutineRow(setting: setting) { await vm.update(setting) }
                     }
@@ -29,6 +30,7 @@ struct SettingsView: View {
                             Label("المحتوى والسلامة والمراجع", systemImage: "book.closed")
                             Spacer()
                             Image(systemName: "chevron.left").font(.footnote).foregroundStyle(Theme.text2)
+                                .accessibilityHidden(true)
                         }
                         .padding().card()
                     }
@@ -61,13 +63,16 @@ private struct ProfileSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("معلوماتكم").font(.headline)
+                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 4) {
                 Text("اسمك").font(.footnote).foregroundStyle(Theme.text2)
+                    .accessibilityHidden(true)
                 TextField("اسمك", text: $child.motherName)
             }
             .padding().card()
             VStack(alignment: .leading, spacing: 4) {
                 Text("اسم طفلك").font(.footnote).foregroundStyle(Theme.text2)
+                    .accessibilityHidden(true)
                 TextField("اسم طفلك", text: $child.name)
             }
             .padding().card()
@@ -85,6 +90,7 @@ private struct LevelSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("مستوى التواصل").font(.headline).padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
             ForEach(CommunicationLevel.allCases) { level in
                 let selected = child.level == level
                 Button { child.level = level } label: {
@@ -96,10 +102,13 @@ private struct LevelSection: View {
                         Spacer()
                         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(selected ? Theme.mint : Theme.text2)
+                            .accessibilityHidden(true)
                     }
                     .padding().card()
                 }
                 .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
             Text("المستوى وصفي ويتغير مع الوقت. الجمل تتغير حسبه.")
                 .font(.footnote).foregroundStyle(Theme.text2)

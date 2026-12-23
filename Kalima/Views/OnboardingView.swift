@@ -28,6 +28,9 @@ struct OnboardingView: View {
         .background(Theme.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .animation(.easeInOut(duration: 0.25), value: step)
+        .onChange(of: step) { _, _ in
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        }
         .overlay(alignment: .topLeading) {
             if step > 1 {
                 Button { step -= 1 } label: {
@@ -92,7 +95,8 @@ struct OnboardingView: View {
         }
         .padding(.top, 8)
         .padding(.bottom, 16)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("الخطوة \(step) من \(lastStep)")
     }
 
     // MARK: - Step 1: welcome (same screen as the app-open welcome)
@@ -105,6 +109,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("كيف يشتغل Kalima؟").font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("ثلاث خطوات بسيطة").foregroundStyle(Theme.text2)
                     .padding(.bottom, 6)
 
@@ -128,6 +133,7 @@ struct OnboardingView: View {
             Text(emoji).font(.title)
                 .frame(width: 56, height: 56)
                 .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 16))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.headline)
                 Text(text).font(.footnote).foregroundStyle(Theme.text2)
@@ -144,6 +150,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("عرّفينا عليكم").font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("نحتاج معلومات بسيطة نخصص فيها التطبيق")
                     .foregroundStyle(Theme.text2).padding(.bottom, 6)
 
@@ -171,6 +178,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("كيف يتواصل \(vm.childName.isEmpty ? "طفلك" : vm.childName)؟")
                     .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("أسئلة بسيطة نختار منها جمل تناسبه")
                     .foregroundStyle(Theme.text2).padding(.bottom, 6)
 
@@ -219,10 +227,12 @@ struct OnboardingView: View {
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? Theme.mint : Theme.text2)
+                    .accessibilityHidden(true)
             }
             .padding().card()
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func levelRow(_ level: CommunicationLevel) -> some View {
@@ -236,10 +246,13 @@ struct OnboardingView: View {
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? Theme.mint : Theme.text2)
+                    .accessibilityHidden(true)
             }
             .padding().card()
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: - Step 5: routines and reminder
@@ -248,22 +261,26 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("نجهّز أول أسبوع").font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("تقدرين تغيرينها بعدين").foregroundStyle(Theme.text2)
                     .padding(.bottom, 6)
 
                 Text("أي روتين تبين نبدأ فيه؟").font(.subheadline).foregroundStyle(Theme.text2)
                 ForEach(RoutineKind.allCases) { routine in
+                    let selected = vm.selectedRoutines.contains(routine)
                     Button { vm.toggle(routine) } label: {
                         HStack {
                             Text("\(routine.emoji) \(routine.title)")
                             Spacer()
-                            Image(systemName: vm.selectedRoutines.contains(routine)
-                                  ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(vm.selectedRoutines.contains(routine) ? Theme.mint : Theme.text2)
+                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selected ? Theme.mint : Theme.text2)
+                                .accessibilityHidden(true)
                         }
                         .padding().card()
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(routine.title)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
 
                 Text("متى نذكّرك؟").font(.subheadline).foregroundStyle(Theme.text2)

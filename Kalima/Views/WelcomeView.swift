@@ -4,36 +4,45 @@ import SwiftUI
 /// and as the first onboarding page (new users).
 struct WelcomeView: View {
     @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 44
+    @ScaledMetric(relativeTo: .title2) private var subtitleSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            VStack(spacing: 22) {
-                Spacer()
-                KalimaLogo()
-                    .frame(width: 96, height: 96)
-                    .scaleEffect(appeared ? 1 : 0.4)
-                    .animation(.spring(response: 0.7, dampingFraction: 0.5), value: appeared)
-                VStack(spacing: 2) {
-                    Text("Kalima")
-                        .font(.system(size: 44, weight: .bold))
-                    Text("كلمة")
-                        .font(.system(size: 22))
-                        .foregroundStyle(Theme.mint)
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 22) {
+                        Spacer(minLength: 0)
+                        KalimaLogo()
+                            .frame(width: 96, height: 96)
+                            .scaleEffect(appeared ? 1 : 0.4)
+                            .animation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.5), value: appeared)
+                        VStack(spacing: 2) {
+                            Text("Kalima")
+                                .font(.system(size: titleSize, weight: .bold))
+                            Text("كلمة")
+                                .font(.system(size: subtitleSize))
+                                .foregroundStyle(Theme.mint)
+                        }
+                        .opacity(appeared ? 1 : 0)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.6).delay(0.3), value: appeared)
+                        Text("أهلاً فيك 👋\nجملة صغيرة كل يوم،\nوفرحة كبيرة بكل كلمة")
+                            .font(.system(size: bodySize))
+                            .lineSpacing(6)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(Theme.text.opacity(0.85))
+                            .opacity(appeared ? 1 : 0)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.6).delay(0.6), value: appeared)
+                        Spacer(minLength: 0)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(24)
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
-                .opacity(appeared ? 1 : 0)
-                .animation(.easeOut(duration: 0.6).delay(0.3), value: appeared)
-                Text("أهلاً فيك 👋\nجملة صغيرة كل يوم،\nوفرحة كبيرة بكل كلمة")
-                    .font(.system(size: 17))
-                    .lineSpacing(6)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.text.opacity(0.85))
-                    .opacity(appeared ? 1 : 0)
-                    .animation(.easeOut(duration: 0.6).delay(0.6), value: appeared)
-                Spacer()
-                Spacer()
             }
-            .padding(24)
         }
         .onAppear { appeared = true }
         .accessibilityElement(children: .combine)
@@ -82,8 +91,4 @@ struct KalimaLogo: View {
         }
         .accessibilityHidden(true)
     }
-}
-
-#Preview {
-    WelcomeView()
 }
